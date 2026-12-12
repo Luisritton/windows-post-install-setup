@@ -1,0 +1,38 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, the version the script targets
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install test tools
+        run: |
+          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
+          Install-Module Pester -RequiredVersion 6.3.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+
+      - name: Pester tests
+        run: |
+          Import-Module Pester -RequiredVersion 6.3.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = '.\tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $config
+
+      # The test files are left out: the analyzer does not see that Pester's BeforeEach passes variables to the tests.
+      - name: PSScriptAnalyzer
+        run: |
+          $found = @(Get-ChildItem -Path .\Start-Setup.ps1, .\src, .\lang, .\config |
+              ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Recurse -Settings .\PSScriptAnalyzerSettings.psd1 })
+          $found | Format-Table -AutoSize -Wrap
+          if ($found.Count -gt 0) { exit 1 }
