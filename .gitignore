@@ -1,0 +1,20 @@
+# Private: real app lists and anything about the workplace
+# Privado: listas reais de apps e qualquer coisa do trabalho
+/config/*
+!/config/apps.example.psd1
+/files/
+/CLAUDE.md
+/.claude/
+
+# Reports contain the computer name
+# Os relatórios contêm o nome do PC
+/reports/
+
+# Installers and disk images / Instaladores e imagens de disco
+*.exe
+*.msi
+*.msix
+*.iso
+
+# Secrets / Segredos
+.env
