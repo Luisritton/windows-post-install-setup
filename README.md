@@ -6,9 +6,9 @@ PowerShell script that prepares a freshly installed Windows PC: installs a list 
 
 [Português abaixo](#português)
 
-![First real run in a Windows 11 VM: every app installed, exit code 0](docs/images/2-first-run.png)
+![Second run in a Windows 11 VM: every app is already installed, so nothing is reinstalled](docs/images/5-second-run-en.png)
 
-*First real run in a Windows 11 test VM. The script follows the Windows language, so these screenshots are in Portuguese.*
+*Second run in a Windows 11 test VM, in English (`-Language en`): all 7 apps are already installed, so nothing is reinstalled. The first real run, which installed them, is [in this screenshot](docs/images/2-first-run.png) (in Portuguese, the language of the VM).*
 
 ## The problem
 
@@ -23,7 +23,9 @@ I work in IT support, and part of the job is formatting PCs and installing the s
 5. **Copies files and creates shortcuts** (optional, per profile).
 6. **Writes an HTML and a JSON report**: what was installed, what already existed, what failed and how long it took.
 
-![HTML report from the same run. The computer name is hidden.](docs/images/4-report.png)
+![HTML report from the second run. The computer name is hidden.](docs/images/6-report-en.png)
+
+*HTML report from that run. It took 21 s, 19.5 of them on the first app check. The computer name is hidden.*
 
 ### Features
 
@@ -97,7 +99,7 @@ The file is read with `Import-PowerShellDataFile`, which only accepts data, so a
 | A wrong ID fails and the rest continues | Passed: fake ID failed with 0x8A150014, the next app installed, exit code 1 |
 | No internet stops with a clear message | Passed: stopped at the Internet check, nothing changed, exit code 1 |
 
-Screenshots: [simulation](docs/images/1-simulation.png) · [first run](docs/images/2-first-run.png) · [second run](docs/images/3-second-run.png) · [report](docs/images/4-report.png).
+Screenshots: [simulation](docs/images/1-simulation.png) · [first run](docs/images/2-first-run.png) · [second run](docs/images/3-second-run.png) · [report of the first run](docs/images/4-report.png). These four are in Portuguese.
 
 The install time depends on the internet connection and the PC, so it is only what I measured in this VM, not a promise. The VM is small (2 vCPUs, 4 GB RAM), and most of the 45 minutes went into two apps: LibreOffice took about 20 minutes and Foxit about 11. These runs used winget **v1.6.10121**, the version that came with the image, and **v1.30.320**, after the Microsoft Store updated it.
 
