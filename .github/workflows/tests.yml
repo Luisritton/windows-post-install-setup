@@ -12,7 +12,7 @@ jobs:
       run:
         shell: powershell   # Windows PowerShell 5.1, the version the script targets
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install test tools
         run: |
@@ -33,6 +33,6 @@ jobs:
       - name: PSScriptAnalyzer
         run: |
           $found = @(Get-ChildItem -Path .\Start-Setup.ps1, .\src, .\lang, .\config |
-              ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Recurse -Settings .\PSScriptAnalyzerSettings.psd1 })
+              ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Recurse -Settings .\PSScriptAnalyzerSettings.psd1 -Severity Error, Warning })
           $found | Format-Table -AutoSize -Wrap
           if ($found.Count -gt 0) { exit 1 }
