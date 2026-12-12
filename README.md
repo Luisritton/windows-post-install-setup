@@ -1,5 +1,7 @@
 # windows-post-install-setup
 
+[![Tests](https://github.com/Luisritton/windows-post-install-setup/actions/workflows/tests.yml/badge.svg)](https://github.com/Luisritton/windows-post-install-setup/actions/workflows/tests.yml)
+
 PowerShell script that prepares a freshly installed Windows PC: installs a list of apps with **winget**, copies files to public folders, creates desktop shortcuts and writes a report of what happened.
 
 [Português abaixo](#português)
@@ -40,6 +42,12 @@ I work in IT support, and part of the job is formatting PCs and installing the s
 - Administrator rights for a real run. A simulation runs without them.
 
 ## How to run
+
+**Get the project first:** on this page choose **Code > Download ZIP** and extract it, or clone it:
+
+```powershell
+git clone https://github.com/Luisritton/windows-post-install-setup.git
+```
 
 **Easiest way:** right-click `Start-Setup.cmd` and choose **Run as administrator**. It asks which profiles to use and whether to simulate or install. Pressing Enter means simulation, the safe choice.
 
@@ -91,9 +99,9 @@ The file is read with `Import-PowerShellDataFile`, which only accepts data, so a
 
 Screenshots: [simulation](docs/images/1-simulation.png) · [first run](docs/images/2-first-run.png) · [second run](docs/images/3-second-run.png) · [report](docs/images/4-report.png).
 
-The install time depends on the internet connection and the PC, so it is only what I measured in this VM, not a promise. These runs used winget **v1.6.10121**, the version that came with the image, and **v1.30.320**, after the Microsoft Store updated it.
+The install time depends on the internet connection and the PC, so it is only what I measured in this VM, not a promise. The VM is small (2 vCPUs, 4 GB RAM), and most of the 45 minutes went into two apps: LibreOffice took about 20 minutes and Foxit about 11. These runs used winget **v1.6.10121**, the version that came with the image, and **v1.30.320**, after the Microsoft Store updated it.
 
-**Automated tests:** 68 [Pester](https://pester.dev) tests for the parts that can be tested without installing anything: config validation, checks, winget error handling (with winget replaced by a fake), files and shortcuts (in a temporary folder), report, menu and language files. All 68 passed with Pester 6.3.0 inside the VM.
+**Automated tests:** 68 [Pester](https://pester.dev) tests for the parts that can be tested without installing anything: config validation, checks, winget error handling (with winget replaced by a fake), files and shortcuts (in a temporary folder), report, menu and language files. All 68 passed with Pester 6.3.0 inside the VM. [GitHub Actions](.github/workflows/tests.yml) runs them again, with PSScriptAnalyzer, on every push.
 
 ```powershell
 Invoke-Pester -Path .\tests -Output Detailed
@@ -113,7 +121,7 @@ Invoke-ScriptAnalyzer -Path . -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
 - **The interactive menu** (`Start-Setup.cmd`) was tested on my PC with a fake winget. In the VM I ran `Start-Setup.ps1` directly.
 - **It depends on the winget catalog.** If a package changes or breaks (like the Chrome hash), the install fails until the package is fixed. The report shows which app failed and why.
 - **Not every installer supports "for all users".** When a package has no such installer, the script uses the default one and says so in the report, because other users may not get that app.
-- **It does not handle licences.** It only installs free packages from the winget catalog. Check each app's licence terms before using it at work.
+- **It does not handle licences.** It installs whatever package IDs are in the config. The example list has only free apps; check each app's licence terms before using it at work.
 - **It does not configure Windows** (users, domain, printers, settings). That remains manual and can be listed in `ManualSteps`.
 
 ## How I built it
@@ -122,7 +130,7 @@ This is **AI-assisted development**: I used Claude Code to help write the code, 
 
 - **I defined the problem and the rules:** what to install, the order, the safety rules (simulation mode, nothing secret or work-related in the repository, testing only in a VM) and what "done" means.
 - **I reviewed the code** and can explain each part. I asked for comments in English and Portuguese so the code stays readable.
-- **I tested it:** I set up the VirtualBox VM, ran every manual test, ran the Pester tests and sent the results back. Two of the bugs above appeared only in the VM.
+- **I tested it:** I set up the VirtualBox VM, ran every manual test, ran the Pester tests and sent the results back. The Chrome hash bug above only showed up in a real run in the VM.
 - **I documented the limits** above, including what was not tested.
 
 ## License
@@ -170,6 +178,12 @@ Trabalho com suporte de TI, e parte do trabalho é formatar PCs e instalar o mes
 
 ## Como rodar
 
+**Primeiro, baixe o projeto:** nesta página, escolha **Code > Download ZIP** e extraia, ou clone:
+
+```powershell
+git clone https://github.com/Luisritton/windows-post-install-setup.git
+```
+
 **Jeito mais fácil:** clique com o botão direito em `Start-Setup.cmd` e escolha **Executar como administrador**. Ele pergunta quais perfis usar e se é para simular ou instalar. Enter significa simulação, a opção segura.
 
 **Pelo PowerShell, como administrador:**
@@ -207,9 +221,9 @@ O arquivo é lido com `Import-PowerShellDataFile`, que só aceita dados, então 
 
 Prints: [simulação](docs/images/1-simulation.png) · [primeira execução](docs/images/2-first-run.png) · [segunda execução](docs/images/3-second-run.png) · [relatório](docs/images/4-report.png).
 
-O tempo de instalação depende da internet e do PC, então é só o que eu medi nesta VM, não uma promessa. Essas execuções usaram o winget **v1.6.10121**, a versão que veio na imagem, e o **v1.30.320**, depois que a Microsoft Store atualizou.
+O tempo de instalação depende da internet e do PC, então é só o que eu medi nesta VM, não uma promessa. A VM é pequena (2 vCPUs, 4 GB de RAM), e a maior parte dos 45 minutos foi em dois apps: o LibreOffice levou uns 20 minutos e o Foxit uns 11. Essas execuções usaram o winget **v1.6.10121**, a versão que veio na imagem, e o **v1.30.320**, depois que a Microsoft Store atualizou.
 
-**Testes automáticos:** 68 testes com [Pester](https://pester.dev) para as partes que dá para testar sem instalar nada: validação da configuração, verificações, tratamento de erros do winget (com o winget trocado por um falso), arquivos e atalhos (numa pasta temporária), relatório, menu e arquivos de idioma. Os 68 passaram com o Pester 6.3.0 dentro da VM.
+**Testes automáticos:** 68 testes com [Pester](https://pester.dev) para as partes que dá para testar sem instalar nada: validação da configuração, verificações, tratamento de erros do winget (com o winget trocado por um falso), arquivos e atalhos (numa pasta temporária), relatório, menu e arquivos de idioma. Os 68 passaram com o Pester 6.3.0 dentro da VM. O [GitHub Actions](.github/workflows/tests.yml) roda os testes de novo, junto com o PSScriptAnalyzer, a cada push.
 
 **PSScriptAnalyzer:** nenhum erro e nenhum aviso no código do script. O `PSAvoidUsingWriteHost` está desligado de propósito, porque é uma ferramenta de console que mostra linhas coloridas. Os avisos que sobram são nos arquivos de teste: o analisador não percebe que o `BeforeEach` do Pester entrega variáveis aos testes.
 
@@ -224,7 +238,7 @@ O tempo de instalação depende da internet e do PC, então é só o que eu medi
 - **O menu interativo** (`Start-Setup.cmd`) foi testado no meu PC com um winget falso. Na VM, rodei o `Start-Setup.ps1` direto.
 - **Depende do catálogo do winget.** Se um pacote muda ou quebra (como o hash do Chrome), a instalação falha até o pacote ser corrigido. O relatório mostra qual app falhou e por quê.
 - **Nem todo instalador aceita "para todos os usuários".** Quando o pacote não tem esse instalador, o script usa o padrão e avisa no relatório, porque outros usuários podem ficar sem aquele app.
-- **Não cuida de licenças.** Só instala pacotes gratuitos do catálogo do winget. Confira os termos de licença de cada app antes de usar no trabalho.
+- **Não cuida de licenças.** Instala os IDs que estiverem na configuração. A lista de exemplo só tem apps gratuitos; confira os termos de licença de cada app antes de usar no trabalho.
 - **Não configura o Windows** (usuários, domínio, impressoras, configurações). Isso continua manual e pode ser listado em `ManualSteps`.
 
 ## Como eu construí
@@ -233,7 +247,7 @@ O tempo de instalação depende da internet e do PC, então é só o que eu medi
 
 - **Defini o problema e as regras:** o que instalar, a ordem, as regras de segurança (modo de simulação, nada secreto ou do trabalho no repositório, testes só em VM) e o que é "pronto".
 - **Revisei o código** e sei explicar cada parte. Pedi comentários em inglês e português para o código continuar legível.
-- **Testei:** montei a VM no VirtualBox, rodei todos os testes manuais, rodei o Pester e mandei os resultados de volta. Dois dos bugs acima só apareceram na VM.
+- **Testei:** montei a VM no VirtualBox, rodei todos os testes manuais, rodei o Pester e mandei os resultados de volta. O bug do hash do Chrome, acima, só apareceu numa execução real na VM.
 - **Documentei os limites** acima, inclusive o que não foi testado.
 
 ## Licença
